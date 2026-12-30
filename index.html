@@ -390,10 +390,12 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
 </dialog>
 <dialog id="dlgPrint"><h2>🖨 Drucken / PDF</h2>
  <div class="mh" style="padding:6px 0">Kästchen</div><div class="seg"><button data-pb="0">Eine Seite</button><button data-pb="1">Extra gross</button></div>
+ <div class="mh" style="padding:14px 0 6px">Maschen pro Seitenbreite</div><div class="row" style="margin:0;align-items:center;flex-wrap:wrap"><div class="seg" id="prMw" style="flex:0 0 auto"></div><input type="number" id="prMwN" min="8" max="400" placeholder="Zahl" aria-label="Eigene Anzahl Maschen pro Seitenbreite" style="flex:0 0 84px;width:84px"></div>
+ <p class="mut" style="margin:6px 0 0">Nur breitere Rapporte werden geteilt, schmalere bleiben ganz.</p>
  <div class="mh" style="padding:14px 0 6px">Papier A4</div><div class="seg"><button data-pf="auto">Automatisch</button><button data-pf="q">Quer</button><button data-pf="h">Hoch</button></div>
  <label class="ck" style="margin-top:12px"><input type="checkbox" id="prLet">Buchstaben in die Kästchen drucken</label>
  <div class="note card" id="prInfo" style="margin:12px 0 0;padding:10px 14px;box-shadow:none"></div>
- <p class="mut" style="margin:10px 0 0">„Extra gross“ verteilt breite Rapporte auf mehrere Seiten. Im Druckfenster bitte dieselbe Ausrichtung und Skalierung 100 % lassen.</p>
+ <p class="mut" style="margin:10px 0 0">„Extra gross“ nimmt wenn nötig mehrere Seiten. Im Druckfenster bitte dieselbe Ausrichtung und Skalierung 100 % lassen.</p>
  <div class="row"><button class="pri" id="prGo">Weiter zum Drucken</button><button data-close>Abbrechen</button></div>
 </dialog>
 <dialog id="dlgKeys"><h2>⌨ Tastenkürzel (PC)</h2>
@@ -430,7 +432,7 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
 
 <script>
 'use strict';
-const APPV='25';
+const APPV='26';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const L=i=>String.fromCharCode(65+i);
@@ -1258,16 +1260,21 @@ function dl(name,blob){const u=URL.createObjectURL(blob),a=document.createElemen
 // Drucken / PDF: gut lesbar auch bei nachlassender Sehkraft. Querformat (oder Hochformat, falls die Kästchen dort grösser werden),
 // jeder Rapport so gross wie möglich, auf Wunsch auf mehrere Seiten geteilt. Alle Masse in mm.
 const PG={q:[281,193],h:[194,280]},BIGMM=7,YHEAD=17;
-const prOpt=()=>({fmt:'auto',big:false,let:true,...(S.ui.pr||{})});
+const prOpt=()=>({fmt:'auto',big:false,let:true,mw:0,...(S.ui.pr||{})});
 // Randspalten: Reihennummern links und rechts, langer Spannfaden, Maschenzahl bei Abnahmen
 function prSide(p){const D=disp(p),fl=D.some(r=>rowStat(r).fl>S.ed.flt),ns=hasNS(p);return{l:8,r:8+(fl?8:0)+(ns?12:0),fl,ns}}
 const prLeg=(p,W)=>{const u=usage(p);let x=0,n=1;p.colors.forEach((c,i)=>{if(!u[L(i)])return;const w=20+Math.min(60,(c.n||'').length)*2.6;if(x&&x+w>W){n++;x=0}x+=w});return n*7+2};
 // Aufteilung eines Rapports: Kästchengrösse und Seiten in Strickreihenfolge (unten rechts beginnen).
-// Flache Borten: Abschnitte untereinander auf derselben Seite, wenn die Kästchen dadurch deutlich grösser werden.
-function prPlan(p,f,big){const[PW,PH]=PG[f],sd=prSide(p),aw=PW-sd.l-sd.r-1,H=PH-YHEAD-prLeg(p,PW),r5=(c,max)=>{const r=Math.ceil(c/5)*5;return r<=max?r:c};
- let nx=p.w,ny=p.h,cs=Math.min(12,aw/p.w,(H-12)/p.h),k=1;
- for(let q=2;q<=6&&p.w/q>=8;q++)for(const n of[Math.ceil(p.w/q),Math.ceil(p.w/q/5)*5]){if(Math.ceil(p.w/n)!==q)continue;const c=Math.min(12,aw/n,(H/q-21)/p.h);if(c>cs*(k===1?1.15:.98)){cs=c;nx=n;k=q}}
- if(big&&cs<BIGMM*.9){const cut=(n,a)=>{const max=Math.max(1,Math.floor(a/BIGMM));return n<=max?n:r5(Math.ceil(n/Math.ceil(n/max)),max)};nx=cut(p.w,aw);ny=cut(p.h,H-12);k=1;cs=Math.min(12,aw/nx,(H-12)/ny)}
+// mw = Maschen pro Seitenbreite (0 = automatisch): nur breitere Rapporte werden in der Breite geteilt, immer an derselben Masche.
+// Abschnitte stehen untereinander auf einer Seite; „Extra gross“ nimmt mehrere Seiten, wenn die Kästchen sonst zu klein sind.
+function prPlan(p,f,{big,mw}){const[PW,PH]=PG[f],sd=prSide(p),aw=PW-sd.l-sd.r-1,H=PH-YHEAD-prLeg(p,PW),r5=(c,max)=>{const r=Math.ceil(c/5)*5;return r<=max?r:c},
+  even=(n,max)=>n<=max?n:r5(Math.ceil(n/Math.ceil(n/max)),max),stack=(n,q)=>Math.min(12,aw/n,q>1?(H/q-21)/p.h:(H-12)/p.h);
+ let nx=p.w,ny=p.h,k=1;if(mw&&p.w>mw){nx=mw;k=Math.ceil(p.w/mw)}
+ let cs=stack(nx,k);
+ if(!mw)for(let q=2;q<=6&&p.w/q>=8;q++)for(const n of[Math.ceil(p.w/q),Math.ceil(p.w/q/5)*5]){if(Math.ceil(p.w/n)!==q)continue;const c=stack(n,q);if(c>cs*(k===q?.98:1.15)){cs=c;nx=n;k=q}}
+ if(big||cs<1.5){const bx=mw?Math.min(p.w,mw):even(p.w,Math.max(1,Math.floor(aw/BIGMM))),want=Math.min(BIGMM,aw/bx);
+  // Schmale Rapporte bleiben ganz, solange die Kästchen mindestens 3,5 mm gross sind
+  if(cs<(bx<p.w?want*.9:Math.min(want,3.5))){nx=bx;k=1;ny=even(p.h,Math.max(1,Math.floor((H-12)/want)));cs=Math.min(12,aw/nx,(H-12)/ny)}}
  const parts=[],pages=[];for(let b=p.h;b>0;b-=ny)for(let r=p.w;r>0;r-=nx)parts.push({x0:Math.max(0,r-nx),x1:r,y0:Math.max(0,b-ny),y1:b});
  for(let i=0;i<parts.length;i+=k)pages.push(parts.slice(i,i+k));
  return{cs,pages,sd}}
@@ -1275,7 +1282,7 @@ const prPats=()=>{if(!(S.seq.on&&PJ()))return[P()];return[...new Set(seqItems().
 function prFmt(o=prOpt()){if(o.fmt!=='auto')return o.fmt;const ps=prPats();if(!ps.length)return'q';
  // Eine Seite: das Format mit den grösseren Kästchen, bei Gleichstand quer. „Extra gross“: breite Rapporte quer, damit eine Reihe selten unterbrochen wird
  if(o.big)return Math.max(...ps.map(p=>p.w))>=Math.max(...ps.map(p=>p.h))?'q':'h';
- const v=f=>Math.min(...ps.map(p=>prPlan(p,f,false).cs));return v('h')>v('q')*1.02?'h':'q'}
+ const v=f=>Math.min(...ps.map(p=>prPlan(p,f,{...o,big:false}).cs));return v('h')>v('q')*1.02?'h':'q'}
 function svgChart(p,t,cs,sd,letters){const D=disp(p),{x0,x1,y0,y1}=t,nx=x1-x0,ny=y1-y0,X=sd.l,Y=6,W=X+nx*cs+sd.r,H=Y+ny*cs+6,f=n=>+n.toFixed(3),o=[],
   st=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1&&base(D[y][x])!=='.',hex=ch=>hexOf(p,ch);
  const cnt={};D.forEach(r=>r.forEach(c=>{const b=base(c);cnt[b]=(cnt[b]||0)+1}));const bg=Object.keys(cnt).filter(c=>c!=='.').sort((a,b)=>cnt[b]-cnt[a])[0];
@@ -1302,7 +1309,7 @@ function svgChart(p,t,cs,sd,letters){const D=disp(p),{x0,x1,y0,y1}=t,nx=x1-x0,ny
  o.push(`<g font-size="${f(fs)}">${n.join('')}</g>`);
  return`<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="Diagramm ${esc(p.name)}">${o.join('')}</svg>`}
 // Alle Seiten eines Rapports
-function prCharts(p,title,f,o){const{cs,pages,sd}=prPlan(p,f,o.big),u=usage(p),rng=t=>`Maschen ${p.w-t.x1+1}–${p.w-t.x0}`,leg=`<p class="leg">${p.colors.map((c,i)=>u[L(i)]?`<span>${swI(c.c)} <b>${L(i)}</b> ${esc((c.n||'').slice(0,60))}</span>`:'').join('')}</p>`;
+function prCharts(p,title,f,o){const{cs,pages,sd}=prPlan(p,f,o),u=usage(p),rng=t=>`Maschen ${p.w-t.x1+1}–${p.w-t.x0}`,leg=`<p class="leg">${p.colors.map((c,i)=>u[L(i)]?`<span>${swI(c.c)} <b>${L(i)}</b> ${esc((c.n||'').slice(0,60))}</span>`:'').join('')}</p>`;
  return pages.map((ts,k)=>`<section class="pg"><h1>${title}</h1><p class="meta">${pages.length>1?`<b>Teil ${k+1} von ${pages.length}: ${rng(ts[0])}, Reihen ${p.h-ts[0].y1+1}–${p.h-ts[0].y0}</b> · `:''}${p.w} Maschen × ${p.h} Reihen${ts.length>1?` · in ${ts.length} Abschnitten, jede Reihe läuft von Abschnitt 1 weiter in ${ts.length>2?'die nächsten':'Abschnitt 2'}`:''}</p>${leg}${ts.map((t,i)=>(ts.length>1?`<p class="sec">Abschnitt ${i+1}: ${rng(t)}</p>`:'')+svgChart(p,t,cs,sd,o.let)).join('')}</section>`).join('')}
 const prImg=(cv,W,H)=>{const r=cv.width/cv.height,w=Math.min(W,H*r);return`<img src="${cv.toDataURL()}" style="width:${w.toFixed(1)}mm;height:${(w/r).toFixed(1)}mm" alt="Vorschau">`};
 const swI=c=>`<i style="background:${c}"></i>`;
@@ -1326,10 +1333,14 @@ function printOut(){const p=P(),{rx,ry,mode,lines}=S.prev,o=prOpt(),f=prFmt(o),[
 // Druck-Dialog: Format, Kästchengrösse, Buchstaben – mit Angabe, wie gross die Kästchen werden
 function prShow(){const o=prOpt(),f=prFmt(o),ps=prPats();document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('on',b.dataset.pf===o.fmt));
  document.querySelectorAll('[data-pb]').forEach(b=>b.classList.toggle('on',!!+b.dataset.pb===o.big));$('prLet').checked=o.let;
- $('prInfo').innerHTML=`<b>${f==='q'?'Querformat':'Hochformat'}</b><ul class="nl" style="margin:4px 0 0">${ps.map(p=>{const a=prPlan(p,f,o.big),n=a.pages.length;return`<li>${esc(p.name||'Muster')} (${p.w} × ${p.h}): Kästchen <b>${a.cs.toFixed(1)} mm</b>, ${n} Seite${n>1?'n':''}</li>`}).join('')}</ul>`}
+ const mx=Math.max(8,...ps.map(p=>p.w)),opt=[...new Set([0,mx,Math.ceil(mx/2),Math.ceil(mx/3)])].filter(n=>!n||n===mx||n>=12);
+ $('prMw').innerHTML=opt.map(n=>`<button data-mw="${n}" class="${n===o.mw?'on':''}">${n||'Automatisch'}</button>`).join('');
+ document.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>prSet({mw:+b.dataset.mw}));$('prMwN').value=opt.includes(o.mw)?'':o.mw;
+ $('prInfo').innerHTML=`<b>${f==='q'?'Querformat':'Hochformat'}</b><ul class="nl" style="margin:4px 0 0">${ps.map(p=>{const a=prPlan(p,f,o),n=a.pages.length,t=new Set(a.pages.flat().map(x=>x.x1)).size;return`<li>${esc(p.name||'Muster')} (${p.w} × ${p.h}): ${t>1?`Breite in ${t} Teilen`:'Breite ganz'}, Kästchen <b>${a.cs.toFixed(1)} mm</b>, ${n} Seite${n>1?'n':''}</li>`}).join('')}</ul>`}
 const prSet=x=>{S.ui.pr={...prOpt(),...x};save();prShow()};
 document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>prSet({fmt:b.dataset.pf}));
 document.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>prSet({big:!!+b.dataset.pb}));
+$('prMwN').onchange=()=>{const n=Math.round(+$('prMwN').value);prSet({mw:n?Math.max(8,Math.min(400,n)):0})};
 $('prLet').onchange=()=>prSet({let:$('prLet').checked});
 $('prGo').onclick=()=>{$('dlgPrint').close();printOut()};
 // Hinweis beim ersten Start; Gesamtsicherung
