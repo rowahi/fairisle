@@ -36,6 +36,10 @@ header #pname{max-width:280px;font-weight:600;height:40px;min-width:0;flex:0 1 2
 .pt b{padding-right:30px}
 /* Dialoge */
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--tx);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.yline{width:100%;justify-content:flex-start;margin-top:12px;font-weight:500}
+#dlgYarn{max-height:92vh;overflow:auto}.yl{display:block;font-size:.85rem;color:var(--mut);margin-top:10px}.yl input,.yl select{display:block;width:100%;margin-top:3px}.ygr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.ytab{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}.ytab th,.ytab td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(128,128,128,.25)}.ytab th:nth-child(2),.ytab td:nth-child(2){text-align:left}.ytab th{font-weight:500;font-size:.78rem}.ytab td i{display:inline-block;width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}.ytab .sum td{border:0;font-weight:700}
+.yex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.yex select{flex:1 1 130px;min-width:0;width:auto}.yex label{white-space:nowrap;font-size:.85rem}.yex input{width:56px}
 dialog::backdrop{background:rgba(20,16,30,.4)}dialog h2{margin:0 0 8px;font-size:1.1rem}
 .keys td{padding:5px 12px 5px 0;font-size:.9rem}
 .ctabs,.dtabs{display:flex;margin:10px 0}.ctabs button{flex:1;padding:0 6px}
@@ -57,7 +61,7 @@ body.drag{cursor:col-resize;user-select:none}
 .qi.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .qi .qn{flex:1;min-width:90px}.qi .qn b{display:block;font-size:.88rem;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qi .qn small{color:var(--mut);font-size:.75rem}
 .qi canvas{border-radius:4px;flex:0 0 auto}.qi .qbar{flex:0 0 40px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.qi .qsw input[type=color]{width:34px;height:22px;padding:0;border-radius:5px}.qi input[type=color]{width:40px;height:32px;padding:2px;flex:0 0 auto;cursor:pointer}
-.qi .qsw{display:flex;gap:3px;flex-wrap:wrap}.qi .qsw button{width:18px;height:18px;padding:0;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.qi .qsw{display:flex;gap:3px;flex-wrap:wrap}.qi .qsw button.on{outline:2px solid var(--ac);outline-offset:1px}.qi .qsw button{width:30px;height:30px;padding:0;border-radius:7px;font-size:.8rem;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .tpl .row button{height:32px;font-size:.8rem;padding:0 8px}
 .qi .hdl{cursor:grab;color:var(--mut);font-size:1.1rem;padding:0 2px;user-select:none;touch-action:none}.qi.drg{opacity:.4}.qi.ovt{box-shadow:0 -3px 0 var(--ac)}.qi.ovb{box-shadow:0 3px 0 var(--ac)}
 .qi select{width:auto;height:28px;padding:0 4px;font-size:.78rem}
@@ -320,6 +324,7 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
  <div class="gsc" id="pvw" style="margin-bottom:4px"><canvas id="pv"></canvas></div>
  <p class="mut" id="pvi" style="margin:10px 0 0"></p><div class="leg" id="pleg"></div>
  <div id="pvQ2">
+  <button id="yline" class="yline" title="Garnmenge in Gramm schätzen"></button>
   <div class="hd" style="margin:16px 0 0"><h2>Reihenfolge</h2><div class="sp"></div>
    <div class="menu r" data-mk="qhelp"><button class="mbtn ib" title="Hilfe">?</button><div class="mpanel msec help">
     <p>Mit <b>⠿</b> ziehen oder im Menü <b>⋯</b> mit ↑ ↓ umsortieren.</p>
@@ -370,6 +375,19 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
  <div class="row"><button class="pri" data-act="bk">⬇ Gesamtsicherung herunterladen</button><button data-act="bkl">⬆ Wiederherstellen …</button></div>
  <div class="row"><button data-close>Schliessen</button></div>
 </dialog>
+<dialog id="dlgYarn"><h2>🧶 Garnbedarf (Schätzung)</h2>
+ <div id="yRes"></div>
+ <label class="yl">Garn<select id="yK"></select></label>
+ <div class="ygr">
+  <label class="yl">Meter je Knäuel<input data-yf="m" inputmode="decimal"></label><label class="yl">Gramm je Knäuel<input data-yf="g" inputmode="decimal"></label>
+  <label class="yl">Maschen auf 10 cm<input data-yf="st" inputmode="decimal"></label><label class="yl">Reihen auf 10 cm<input data-yf="rw" id="yRw" inputmode="decimal"></label>
+  <label class="yl">Anzahl Stücke<input data-yf="pcs" inputmode="numeric"></label><label class="yl">Reserve in %<input data-yf="res" inputmode="numeric"></label>
+ </div>
+ <div class="mh" style="padding:14px 0 2px">Einfarbige Teile, die nicht gezeichnet sind</div>
+ <div id="yEx"></div><button id="yExAdd" style="margin-top:6px">＋ Teil hinzufügen</button>
+ <details style="margin-top:12px"><summary>Wie genau ist das?</summary><p class="mut">Gerechnet wird mit allen gezeichneten Maschen, den Spannfäden und der Reserve. Je nach Strickweise liegt der Verbrauch etwa 15–20 % höher oder tiefer. Die eigene Maschenprobe macht die Schätzung genauer. Bündchen und Säume sind nur ungefähr erfasst. „Anzahl Stücke“ gilt für das gezeichnete Projekt, z. B. 2 für ein Paar Stulpen.</p></details>
+ <div class="row"><button class="pri" data-close>Fertig</button></div>
+</dialog>
 <dialog id="dlgKeys"><h2>⌨ Tastenkürzel (PC)</h2>
  <table class="keys">
   <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Farbe wählen</td></tr>
@@ -404,7 +422,7 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
 
 <script>
 'use strict';
-const APPV='23';
+const APPV='24';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const L=i=>String.fromCharCode(65+i);
@@ -487,6 +505,9 @@ S.list.forEach(p=>{uid=Math.max(uid,p.id);p.ox=p.ox|0;p.oy=p.oy|0});S.projs.forE
 // Ältere Stände: Muster, die in mehreren Projekten stecken, bekommen je Projekt eine eigene Kopie (das erste Projekt behält das Original)
 const SPLIT=(()=>{const seen=new Map();let n=0;S.projs.forEach(pj=>{const m=new Map();pj.items.forEach(i=>{if(i.t!=='p')return;const p=S.list.find(x=>x.id===i.id);if(!p)return;
  const o=seen.get(p.id);if(o===undefined){seen.set(p.id,pj.id);return}if(o===pj.id)return;if(!m.has(p.id)){m.set(p.id,copyPat(p,' – '+(pj.name||'Projekt')));n++}i.id=m.get(p.id).id})});return n})();
+// Ältere Stände: Farbstreifen merkten sich nur den Farbcode. Jetzt gilt der Buchstabe (l); l:'' = eigene Farbe ohne Buchstaben
+S.projs.forEach(pj=>{const f=pj.items.find(i=>i.t==='p'&&S.list.some(p=>p.id===i.id)),pal=f?S.list.find(p=>p.id===f.id).colors:[];
+ pj.items.forEach(i=>{if(i.t==='b'&&i.l===undefined){const k=pal.findIndex(c=>c.c===i.c);i.l=k<0?'':String.fromCharCode(65+k)}})});
 let svT=0;
 const save=()=>{const el=document.getElementById('saved');try{localStorage.setItem(K,JSON.stringify(S));
  if(el){el.classList.remove('err');el.classList.add('pulse');el.innerHTML='✓ <span class="lbl">Gespeichert</span>';el.title='Automatisch gespeichert um '+new Date().toLocaleTimeString('de-CH')+' – nur in diesem Browser';clearTimeout(svT);svT=setTimeout(()=>el.classList.remove('pulse'),700)}}
@@ -524,9 +545,12 @@ const visible=t=>!$('v-'+t).hidden;
 
 /* ---------- Rückgängig ---------- */
 const UND=[];
-function snap(){const p=P();UND.push(JSON.stringify({id:p.id,w:p.w,h:p.h,ox:p.ox,oy:p.oy,g:p.g,colors:p.colors}));if(UND.length>100)UND.shift();$('undo').disabled=false}
-function undo(){while(UND.length){const u=JSON.parse(UND.pop()),p=S.list.find(x=>x.id===u.id);
- if(p){Object.assign(p,u);palSync(p);S.cur=p.id;if(S.ed.col>=p.colors.length)S.ed.col=0;CE=null;save();render();return}}}
+// all: auch die übrigen Rapporte und die Buchstaben im Projekt sichern (wenn Farben umsortiert oder gelöscht werden)
+function snap(all){const p=P(),u={s:JSON.stringify({id:p.id,w:p.w,h:p.h,ox:p.ox,oy:p.oy,g:p.g,colors:p.colors})};
+ if(all){u.g=mates(p).map(q=>[q,[...q.g]]);u.i=projsOf(p).flatMap(pj=>pj.items.map(i=>[i,i.l,i.bg]))}
+ UND.push(u);if(UND.length>100)UND.shift();$('undo').disabled=false}
+function undo(){while(UND.length){const e=UND.pop(),u=JSON.parse(e.s),p=S.list.find(x=>x.id===u.id);
+ if(p){Object.assign(p,u);palSync(p);(e.g||[]).forEach(([q,g])=>q.g=g);(e.i||[]).forEach(([i,l,bg])=>{if(i.t==='b')i.l=l;else i.bg=bg});S.cur=p.id;if(S.ed.col>=p.colors.length)S.ed.col=0;CE=null;save();render();return}}}
 
 /* ---------- Rapport-Editor ---------- */
 let CS=20,INF=0;const BOT=20;
@@ -786,7 +810,7 @@ function drawCmp(){const c=P().colors[CE.i].c;const o=$('cmpo'),n=$('cmpn');o.st
 function drawKnit(){if(!CE||$('ct-pick').classList.contains('hide'))return;const p=P(),cv=$('knit'),w=$('ced').clientWidth||360;
  drawPat(cv,p,{rx:Math.max(1,Math.ceil(28/p.w)),ry:Math.max(1,Math.ceil(10/p.h)),maxW:w,maxH:130,mode:'st',maxCell:16})}
 // Farbe setzen; src: 'picker' | 'hex' | sonst (Foto, Garn, Palette …)
-function setColor(hex,src){if(!CE||!HEX.test(hex))return;hex=hex.toLowerCase();const p=P(),c=p.colors[CE.i];if(c.c===hex&&src!=='force')return;const old=c.c;c.c=hex;palSync(p);projsOf(p).forEach(pj=>pj.items.forEach(i=>{if(i.t==='b'&&i.c===old)i.c=hex}));save();
+function setColor(hex,src){if(!CE||!HEX.test(hex))return;hex=hex.toLowerCase();const p=P(),c=p.colors[CE.i];if(c.c===hex&&src!=='force')return;c.c=hex;palSync(p);save();
  if(src!=='picker'){Object.assign(CE,hex2hsv(hex));if(CE.s===0||CE.v===0){}}
  if(src!=='hex')$('cehex').value=hex;
  const row=$('cols').querySelector(`.crow[data-i="${CE.i}"]`);if(row){const lt=row.querySelector('.lt');lt.style.background=hex;lt.style.color=ink(hex);const sm=row.querySelector('small');sm.textContent=hex+sm.textContent.slice(7)}
@@ -804,8 +828,8 @@ $('cename').addEventListener('change',()=>{renderColList();if(visible('pv'))rend
 $('cerev').onclick=()=>setColor(CE.orig);
 $('eyed').onclick=async()=>{try{const r=await new EyeDropper().open();let h=r.sRGBHex;const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(h);if(m)h='#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join('');setColor(h);renderColList()}catch(e){}};
 $('cols').addEventListener('click',e=>{const up=e.target.closest('[data-up]');
- if(up){const i=+up.dataset.up,p=P(),a=L(i-1),b=L(i);snap();[p.colors[i-1],p.colors[i]]=[p.colors[i],p.colors[i-1]];
-  const sw=s=>mapBase(s,ch=>ch===a?b:ch===b?a:ch);p.g=p.g.map(sw);palSync(p,sw);selCol(i-1);save();render();return}
+ if(up){const i=+up.dataset.up,p=P(),a=L(i-1),b=L(i);snap(true);[p.colors[i-1],p.colors[i]]=[p.colors[i],p.colors[i-1]];
+  const sw=s=>mapBase(s,ch=>ch===a?b:ch===b?a:ch);p.g=p.g.map(sw);palSync(p,sw);relabel(p,sw);selCol(i-1);save();render();return}
  const row=e.target.closest('.crow');if(row){selCol(+row.dataset.i);save();render()}});
 // Wollmuster in einer Farbe: gezwirnte Fäden mit feinen Fasern (gezeichnet, keine Fotos)
 function yarnTex(cv,hex,seed){const dpr=window.devicePixelRatio||1,W=cv.clientWidth||96,H=cv.clientHeight||56;cv.width=W*dpr;cv.height=H*dpr;
@@ -831,8 +855,9 @@ $('cadd').onclick=()=>{const p=P();if(p.colors.length>=26)return;snap();const us
  const f=PAL.find(x=>!used.includes(x[0]))||PAL[p.colors.length%PAL.length];p.colors.push({c:f[0],n:f[1]});palSync(p);selCol(p.colors.length-1);save();render()};
 $('cdel').onclick=()=>{const p=P();if(p.colors.length<=1)return;const i=p.colors.length-1,x=L(i);
  const n=[p,...mates(p)].reduce((t,q)=>t+q.g.reduce((s,r)=>s+[...r].filter(c=>base(c)===x).length,0),0);
- if(n&&!confirm(`Farbe ${x} wird in ${n} Maschen verwendet${mates(p).length?' (alle Rapporte des Projekts)':''}. Diese werden zu A. Fortfahren?`))return;
- snap();p.colors.pop();const rm=s=>mapBase(s,c=>c===x?'A':c);p.g=p.g.map(rm);palSync(p,rm);if(S.ed.col>=p.colors.length)S.ed.col=p.colors.length-1;CE=null;save();render()};
+ const nb=projsOf(p).reduce((t,pj)=>t+pj.items.filter(i=>i.t==='b'&&i.l===x).length,0);
+ if((n||nb)&&!confirm(`Farbe ${x} wird in ${n} Maschen${mates(p).length?' (alle Rapporte des Projekts)':''}${nb?` und ${nb} Farbstreifen`:''} verwendet. Diese werden zu A. Fortfahren?`))return;
+ snap(true);p.colors.pop();const rm=s=>mapBase(s,c=>c===x?'A':c);p.g=p.g.map(rm);palSync(p,rm);relabel(p,rm);if(S.ed.col>=p.colors.length)S.ed.col=p.colors.length-1;CE=null;save();render()};
 // Foto-Pipette
 let IMG=null,PM=null;
 async function loadImg(blob){try{IMG=await createImageBitmap(blob);PM=null;$('photo').classList.remove('hide');S.ui.ct='photo';if(!WIDE.matches&&S.tab!=='col')go('col');else renderCol();toast('Foto geladen – auf die Wolle tippen, um die Farbe aufzunehmen')}catch(e){toast('Bild konnte nicht geladen werden')}}
@@ -927,6 +952,8 @@ const samePal=(a,b)=>a.length===b.length&&a.every((x,i)=>x.c===b[i].c&&x.n===b[i
 // Farben von p auf alle Rapporte der Projekte übertragen, in denen p vorkommt; gridFn ändert zusätzlich deren Raster
 function palSync(p=P(),gridFn){mates(p).forEach(q=>{q.colors=clonePal(p.colors);if(gridFn)q.g=q.g.map(gridFn)})}
 function palMixed(pj){const ps=seqItems(pj).filter(i=>i.t==='p').map(i=>S.list.find(q=>q.id===i.id));return ps.some(q=>!samePal(q.colors,ps[0].colors))}
+// Buchstaben der Farbstreifen und Randfarben im Projekt mitführen
+const relabel=(p,fn)=>projsOf(p).forEach(pj=>pj.items.forEach(i=>{if(i.t==='b'){if(i.l)i.l=fn(i.l)}else i.bg=fn(i.bg||'A')}));
 const pjName=pj=>pj.name||'Ohne Namen';
 // Ein Muster gehört zu genau einem Projekt. Wird es schon in einem anderen verwendet, kommt eine Kopie ins Projekt –
 // sonst würden Malen und Farbänderungen auch das andere Projekt verändern.
@@ -938,24 +965,31 @@ function enterProj(id){S.curPj=id;const pj=PJ();if(!pj)return'';const its=seqIte
 function dupProj(pj){const q=JSON.parse(JSON.stringify(pj));q.id=++uid;q.name=pjName(pj)+' (Kopie)';const m=new Map();
  q.items.forEach(i=>{if(i.t!=='p')return;const p=S.list.find(x=>x.id===i.id);if(!p)return;if(!m.has(p.id))m.set(p.id,copyPat(p,' – '+q.name));i.id=m.get(p.id).id});
  S.projs.splice(S.projs.indexOf(pj)+1,0,q);return q}
-function newProj(name){let p=P();if(S.projs.some(x=>x.items.some(i=>i.t==='p'&&i.id===p.id)))p=copyPat(p,' – '+name);return{id:++uid,name,W:0,items:[{t:'b',c:p.colors[0].c,n:3},{t:'p',id:p.id,ry:2},{t:'b',c:p.colors[0].c,n:3}]}}
+function newProj(name){let p=P();if(S.projs.some(x=>x.items.some(i=>i.t==='p'&&i.id===p.id)))p=copyPat(p,' – '+name);return{id:++uid,name,W:0,items:[{t:'b',l:'A',c:p.colors[0].c,n:3},{t:'p',id:p.id,ry:2},{t:'b',l:'A',c:p.colors[0].c,n:3}]}}
 const seqItems=(pj=PJ())=>pj?pj.items.filter(it=>it.t==='b'||S.list.some(p=>p.id===it.id)):[];
+const projPal=pj=>{const f=seqItems(pj).find(i=>i.t==='p');return f?S.list.find(p=>p.id===f.id).colors:[]};
+// Farbcode eines Streifens: folgt seinem Buchstaben. it.c = letzter Stand (eigene Farbe, uneinheitliche Projektfarben)
+function bandHex(it,pj=PJ()){if(it.l&&!palMixed(pj)){const c=projPal(pj)[it.l.charCodeAt(0)-65];if(c)it.c=c.c}return it.c}
+// Farben des Projekts in Buchstaben-Reihenfolge (auch wenn zwei gleich aussehen), danach weitere Farben ohne eigenen Buchstaben
+function projCols(pj=PJ()){const cols=clonePal(projPal(pj)),idx=new Map(),names=new Map();
+ const add=(c,n)=>{const o=cols.find(x=>x.c===c);if(!o)cols.push({c,n});else if(!o.n)o.n=n};
+ for(const it of seqItems(pj)){if(it.t==='b')add(bandHex(it,pj),'');else S.list.find(x=>x.id===it.id).colors.forEach(c=>add(c.c,c.n))}
+ cols.forEach((c,i)=>{if(!idx.has(c.c))idx.set(c.c,L(i));if(!names.get(c.c))names.set(c.c,c.n)});return{cols,idx,names}}
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 function seqFit(pj=PJ()){const ws=seqItems(pj).filter(i=>i.t==='p').map(i=>S.list.find(p=>p.id===i.id).w);if(!ws.length)return P().w*3;
  let l=ws.reduce((a,b)=>a/gcd(a,b)*b,1);if(l>400)return Math.max(...ws)*3;while(l<40)l*=2;return l}
 function seqRows(pj=PJ()){const W=pj.W,rows=[],hl=[],vl=[];
  for(const it of seqItems(pj)){if(rows.length)hl.push(rows.length);
-  if(it.t==='b'){for(let i=0;i<it.n;i++)rows.push(Array(W).fill(it.c))}
+  if(it.t==='b'){for(let i=0;i<it.n;i++)rows.push(Array(W).fill(bandHex(it,pj)))}
   else{const p=S.list.find(x=>x.id===it.id),y0=rows.length;rows.push(...patRows(p,W,it.ry,it.pad,it.bg,it.off|0));vl.push(...vlines(p,W,y0,rows.length,it.pad,it.off|0));for(let k=1;k<it.ry;k++)hl.push(y0+k*p.h)}}
  return{rows,hl,vl}}
-function seqColors(pj=PJ()){const m=new Map(),f=seqItems(pj).find(i=>i.t==='p');if(f&&!palMixed(pj))S.list.find(x=>x.id===f.id).colors.forEach(c=>m.set(c.c,c.n));for(const it of seqItems(pj)){if(it.t==='b'){if(!m.has(it.c))m.set(it.c,'')}else{const p=S.list.find(x=>x.id===it.id);p.colors.forEach(c=>{if(!m.has(c.c)||!m.get(c.c))m.set(c.c,c.n)})}}return m}
 function initSeq(){if(!S.projs.length)S.projs.push(newProj('Projekt 1'));if(!PJ())S.curPj=S.projs[0].id;if(!PJ().W)PJ().W=seqFit()}
 function drawPv(){const p=P(),{rx,ry,mode,lines}=S.prev,maxW=$('pvw').clientWidth;
  if(S.seq.on&&PJ()){const r=seqRows();drawRows($('pv'),r.rows,{maxW,mode,lines,maxCell:28,hl:r.hl,vl:r.vl,ar:S.prev.ar});
-  $('pvi').textContent=`${pjName(PJ())} · ${PJ().W} Maschen × ${r.rows.length} Reihen`;return}
+  $('pvi').textContent=`${pjName(PJ())} · ${PJ().W} Maschen × ${r.rows.length} Reihen`;yarnLine(r.rows);return}
  drawPat($('pv'),p,{rx,ry,maxW,mode,lines,maxCell:28,ar:S.prev.ar,...bands(p)});
  $('pvi').textContent=`Rapport ${p.w} × ${p.h} · Vorschau ${p.w*rx} Maschen × ${p.h*ry+S.prev.bt.n+S.prev.bb.n} Reihen`}
-function renderSeq(){const pj=PJ(),items=seqItems(),cols=[...seqColors().keys()].slice(0,16),W=pj.W;
+function renderSeq(){const pj=PJ(),items=seqItems(),PC=projCols(pj),cols=PC.cols.slice(0,26),nl=projPal(pj).length,W=pj.W;
  $('pjmix').classList.toggle('hide',!palMixed(pj));
  $('prsel').innerHTML=S.projs.map(x=>`<option value="${x.id}"${x.id===pj.id?' selected':''}>${esc(pjName(x))}</option>`).join('');
  if(document.activeElement!==$('prname'))$('prname').value=pj.name;$('prdel').disabled=S.projs.length<2;
@@ -963,7 +997,7 @@ function renderSeq(){const pj=PJ(),items=seqItems(),cols=[...seqColors().keys()]
  $('qlist').innerHTML=items.map((it,k)=>{const hd=`<span class="hdl" title="Ziehen, um die Reihenfolge zu ändern">⠿</span>`,
   mv=`<div class="msec" style="padding:6px 12px"><div class="row" style="margin:0"><button data-qm="${k},-1"${k?'':' disabled'}>↑ nach oben</button><button data-qm="${k},1"${k<items.length-1?'':' disabled'}>↓ nach unten</button></div></div><hr><button class="mi dan" data-qx="${k}">🗑 Aus dem Projekt entfernen</button>`,
   menu=inner=>`<div class="menu r" data-mk="q${k}"><button class="mbtn ib" title="Einstellungen für diese Zeile">⋯</button><div class="mpanel">${inner}${mv}</div></div>`;
-  if(it.t==='b')return`<div class="qi" data-k="${k}">${hd}<i class="qbar" style="background:${it.c}"></i><div class="qn"><b>Farbstreifen</b></div><span class="stp"><button data-qr="${k},-1">−</button><b class="val">${it.n}</b><button data-qr="${k},1">+</button></span><small class="mut">Reihen</small>${menu(`<div class="msec"><div class="mh" style="padding:0 0 6px">Farbe</div><div class="qsw">${cols.map(c=>`<button data-qs="${k}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" value="${it.c}" data-qc="${k}" aria-label="Eigene Farbe"></div></div><hr>`)}</div>`;
+  if(it.t==='b')return`<div class="qi" data-k="${k}">${hd}<i class="qbar" style="background:${bandHex(it,pj)}"></i><div class="qn"><b>Farbstreifen ${it.l||''}</b>${it.l?'':'<small>eigene Farbe</small>'}</div><span class="stp"><button data-qr="${k},-1">−</button><b class="val">${it.n}</b><button data-qr="${k},1">+</button></span><small class="mut">Reihen</small>${menu(`<div class="msec"><div class="mh" style="padding:0 0 6px">Farbe</div><div class="qsw">${cols.map((c,i)=>{const l=i<nl?L(i):'';return`<button data-qs="${k}" data-l="${l}" data-c="${c.c}" class="${l&&l===it.l?'on':''}" style="background:${c.c};color:${ink(c.c)}" title="${l} ${esc(c.n||c.c)}">${l}</button>`}).join('')}<input type="color" value="${it.c}" data-qc="${k}" aria-label="Eigene Farbe"></div></div><hr>`)}</div>`;
   const p=S.list.find(x=>x.id===it.id),f=fitLayout(p,W,it.pad),off=it.off|0;
   const st=!f.n?`<span class="warn">● zu breit</span>`:f.rem?`<span class="warn" title="${f.n} × ${p.w} Maschen + ${f.rem} Maschen Rand">● +${f.rem} M. Rand</span>`:`${f.n} × ${p.w} M.`;
   const rand=f.n&&f.rem?`<div class="msec"><div class="mh" style="padding:0 0 6px">Rand (${f.rem} Maschen)</div><div class="row" style="margin:0"><select data-qb="${k}" aria-label="Randfarbe">${p.colors.map((c,i)=>`<option value="${L(i)}"${(it.bg||'A')===L(i)?' selected':''}>Farbe ${L(i)}${c.n?' – '+esc(c.n):''}</option>`).join('')}</select><select data-qa="${k}" aria-label="Rand wo"><option value="c"${(it.pad||'c')==='c'?' selected':''}>beidseitig</option><option value="l"${it.pad==='l'?' selected':''}>links</option><option value="r"${it.pad==='r'?' selected':''}>rechts</option></select></div></div><hr>`:!f.n?`<p class="mut msec warn" style="margin:0">Breiter als ${W} Maschen – wird abgeschnitten.</p><hr>`:'';
@@ -971,7 +1005,7 @@ function renderSeq(){const pj=PJ(),items=seqItems(),cols=[...seqColors().keys()]
  reopenMenu();
  $('qlist').querySelectorAll('[data-th]').forEach(cv=>{const p=S.list.find(x=>x.id===+cv.dataset.th);drawPat(cv,p,{rx:1,ry:1,maxW:40,maxH:32,mode:'box',maxCell:5})});
  $('qsel').innerHTML=S.list.map(p=>`<option value="${p.id}"${p.id===S.cur?' selected':''}>${esc(p.name||'Ohne Namen')} (${p.w} × ${p.h})</option>`).join('');
- const m=seqColors();$('pleg').innerHTML=[...m].map(([c,n])=>`<span><i style="background:${c}"></i>${esc(n)||c}</span>`).join('')}
+ $('pleg').innerHTML=PC.cols.map((c,i)=>`<span><i style="background:${c.c}"></i>${i<nl?`<b>${L(i)}</b> `:''}${esc(c.n)||c.c}</span>`).join('')}
 function renderPv(){const p=P(),{rx,ry,bt,bb}=S.prev;if(S.seq.on)initSeq();
  document.querySelectorAll('[data-sq]').forEach(b=>b.classList.toggle('on',+b.dataset.sq===+S.seq.on));
  $('pvS').classList.toggle('hide',S.seq.on);$('pvQ').classList.toggle('hide',!S.seq.on);$('pvQ2').classList.toggle('hide',!S.seq.on);
@@ -1019,16 +1053,16 @@ $('qaddp').onclick=()=>{const id=+$('qsel').value;if(!id)return;const q=S.list.f
  save();renderPv();if(visible('col'))renderCol();if(visible('ed'))renderEd();toast(m?`„${q.name}“: ${m} – Farben im Muster lassen sich unter „Farben“ tauschen`:`„${q.name}“ hinzugefügt`)};
 // Neue Muster bei geöffnetem Projekt automatisch ins Projekt aufnehmen
 function newIntoProject(p){if(!(S.seq.on&&PJ()))return'';const m=addToProject(p);return` · ins Projekt „${pjName(PJ())}“ aufgenommen${m?' ('+m+')':''}`}
-$('qaddb').onclick=()=>{const c=[...seqColors().keys()][0]||P().colors[0].c;setItems(seqItems()).push({t:'b',c,n:2});save();renderPv()};
+$('qaddb').onclick=()=>{const c=(projPal(PJ())[0]||P().colors[0]).c;setItems(seqItems()).push({t:'b',l:'A',c,n:2});save();renderPv()};
 $('qlist').addEventListener('click',e=>{const t=e.target.closest('button,[data-qo]');if(!t||t.classList.contains('mbtn'))return;const it=setItems(seqItems());
  if(t.dataset.qo){S.cur=+t.dataset.qo;CE=null;save();render();return}
  if(t.dataset.qm){const[k,d]=t.dataset.qm.split(',').map(Number);[it[k],it[k+d]]=[it[k+d],it[k]]}
  if(t.dataset.qx)it.splice(+t.dataset.qx,1);
  if(t.dataset.qr){const[k,d]=t.dataset.qr.split(',').map(Number),x=it[k];if(x.t==='b')x.n=Math.min(60,Math.max(0,x.n+d));else x.ry=Math.min(20,Math.max(1,x.ry+d))}
- if(t.dataset.qs)it[+t.dataset.qs].c=t.dataset.c;
+ if(t.dataset.qs){const x=it[+t.dataset.qs];x.l=t.dataset.l;x.c=t.dataset.c}
  if(t.dataset.qo2){const[k,d]=t.dataset.qo2.split(',').map(Number),x=it[k],w=S.list.find(q=>q.id===x.id).w;let o=(x.off|0)+d;if(o>=w||o<=-w)o=0;x.off=o}
  save();renderPv()});
-$('qlist').addEventListener('input',e=>{const k=e.target.dataset.qc;if(k==null)return;const it=seqItems()[+k];if(it&&HEX.test(e.target.value)){it.c=e.target.value;save();later('pv')}});
+$('qlist').addEventListener('input',e=>{const k=e.target.dataset.qc;if(k==null)return;const it=seqItems()[+k];if(it&&HEX.test(e.target.value)){it.l='';it.c=e.target.value;save();later('pv')}});
 $('qlist').addEventListener('change',e=>{const d=e.target.dataset,it=setItems(seqItems());
  if(d.qa!=null)it[+d.qa].pad=e.target.value;if(d.qb!=null)it[+d.qb].bg=e.target.value;if(d.qc!=null||d.qa!=null||d.qb!=null){save();renderPv()}});
 // Reihenfolge per Ziehen am Griff ⠿ (Maus und Finger)
@@ -1041,8 +1075,43 @@ $('qlist').addEventListener('pointermove',e=>{if(!DRAG)return;const d=dropAt(e.c
 const dragEnd=()=>{if(!DRAG)return;const{k,to}=DRAG;DRAG=null;
  if(to){const it=setItems(seqItems()),[m]=it.splice(k,1);let n=to.k+(to.after?1:0);if(k<n)n--;it.splice(n,0,m);save()}renderPv()};
 $('qlist').addEventListener('pointerup',dragEnd);$('qlist').addEventListener('pointercancel',dragEnd);
-function seqOds(pj=PJ()){const m=seqColors(pj);if(m.size>26)return toast('Mehr als 26 verschiedene Farben – ODS nicht möglich');
- const cols=[...m].map(([c,n])=>({c,n})),idx=new Map(cols.map((c,i)=>[c.c,L(i)])),r=seqRows(pj);
+/* ---------- Garnbedarf ---------- */
+// m = Lauflänge je Knäuel (m), g = Gewicht je Knäuel, st/rw = Maschen/Reihen auf 10 cm (0 = keine belegte Angabe)
+const YARNS={alafoss:['Ístex Álafoss Lopi',100,100,13,0],lett:['Ístex Léttlopi',100,50,18,0],einband:['Ístex Einband',225,50,0,0],plotu:['Ístex Plötulopi (einfach)',300,100,0,0],
+ hosu:['Ístex Hosuband',130,100,0,0],jokla:['Ístex Jöklalopi',60,100,9,13],blane:['Hillesvåg Blåne',114,100,14,22]};
+const YF={m:[0,2000],g:[0,1000],st:[0,80],rw:[0,120],pcs:[1,50],res:[0,100]};
+const yNum=(v,[a,b])=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?Math.min(b,Math.max(a,v)):a};
+function normYarn(y){y=y||{};const o={k:YARNS[y.k]?y.k:''};for(const f in YF)o[f]=yNum(y[f]??(f==='res'?10:0),YF[f]);o.pcs=Math.round(o.pcs);
+ o.ex=(Array.isArray(y.ex)?y.ex:[]).slice(0,20).map(e=>({l:/^[A-Z]$/.test(e.l)?e.l:'A',w:yNum(e.w,[0,500]),h:yNum(e.h,[0,500]),n:Math.round(yNum(e.n,[1,50]))}));return o}
+const yRows=y=>y.rw||Math.round(y.st*14)/10;
+// Garn je Masche nach der üblichen Näherung für glatt rechts: Fadenlänge = √(19 / Maschen pro cm²). Dazu laufen in mehrfarbigen Reihen
+// alle anderen Farben hinter der Arbeit mit (eine Maschenbreite je Masche). „Keine Masche“ zählt nicht.
+function yarnNeed(pj,rows=seqRows(pj).rows){const y=normYarn(pj.yarn);if(!(y.m&&y.g&&y.st))return null;
+ const sw=y.st/10,sr=yRows(y)/10,ml=Math.sqrt(19/(sw*sr)),{cols,idx}=projCols(pj),sum={},add=(l,st,cm)=>{const o=sum[l]=sum[l]||{st:0,cm:0};o.st+=st;o.cm+=cm};
+ rows.forEach(r=>{const n=new Map();let t=0;r.forEach(c=>{if(c!==null){n.set(c,(n.get(c)||0)+1);t++}});n.forEach((k,c)=>add(idx.get(c),k*y.pcs,(k*ml+(t-k)/sw)*y.pcs))});
+ y.ex.forEach(e=>{const st=e.w*sw*e.h*sr*e.n;if(st)add(idx.get((cols[e.l.charCodeAt(0)-65]||cols[0]||{}).c)||'A',st,st*ml)});
+ const list=cols.map((c,i)=>({l:L(i),c:c.c,n:c.n,...sum[L(i)]})).filter(o=>o.st).map(o=>{const m=o.cm/100*(1+y.res/100),g=m/y.m*y.g;return{...o,m,g,kn:Math.ceil(g/y.g-1e-9)}});
+ return{y,list,g:list.reduce((a,o)=>a+o.g,0),m:list.reduce((a,o)=>a+o.m,0),kn:list.reduce((a,o)=>a+o.kn,0)}}
+const yG=g=>g<20?Math.max(1,Math.round(g)):Math.round(g/5)*5,yN=n=>Math.round(n).toLocaleString('de-CH');
+const yTable=q=>`<table class="ytab"><tr><th></th><th>Farbe</th><th>Maschen</th><th>Meter</th><th>Gramm</th><th>Knäuel</th></tr>${q.list.map(o=>`<tr><td>${swI(o.c)}</td><td><b>${o.l}</b> ${esc(o.n)}</td><td>${yN(o.st)}</td><td>${yN(Math.ceil(o.m))}</td><td><b>${yG(o.g)}</b></td><td>${o.kn}</td></tr>`).join('')}<tr class="sum"><td></td><td>Total</td><td></td><td>${yN(q.m)}</td><td><b>≈ ${yG(q.g)}</b></td><td>${q.kn}</td></tr></table>`;
+function yarnLine(rows){const pj=PJ(),q=pj.yarn&&yarnNeed(pj,rows);$('yline').innerHTML=q?`🧶 Garnbedarf <b>≈ ${yG(q.g)} g</b>`:`🧶 Garnbedarf schätzen`}
+function yarnPrint(pj){const q=pj.yarn&&yarnNeed(pj);if(!q)return'';const y=q.y;
+ return`<h2>Garnbedarf (Schätzung)</h2>${yTable(q)}<p class="meta">${y.k?esc(YARNS[y.k][0])+' · ':''}${y.m} m / ${y.g} g · Maschenprobe ${y.st} M. × ${yRows(y)} R. · ${y.pcs} Stück · inkl. ${y.res} % Reserve${y.ex.length?' · inkl. einfarbige Teile':''}</p>`}
+const yOut=()=>{const pj=PJ(),q=yarnNeed(pj),y=normYarn(pj.yarn);$('yRw').placeholder=y.st?'≈ '+yRows(y):'';
+ $('yRes').innerHTML=q?yTable(q):`<p class="mut">Es fehlt noch: ${[!(y.m&&y.g)&&'Lauflänge und Gewicht des Knäuels',!y.st&&'deine Maschenprobe (Maschen auf 10 cm)'].filter(Boolean).join(' und ')}.</p>`;yarnLine()};
+function yExtra(){const pj=PJ(),pal=projPal(pj);$('yEx').innerHTML=normYarn(pj.yarn).ex.map((e,k)=>`<div class="yex" data-k="${k}"><select data-ex="l" aria-label="Farbe">${pal.map((c,i)=>`<option value="${L(i)}"${L(i)===e.l?' selected':''}>${L(i)}${c.n?' – '+esc(c.n):''}</option>`).join('')}</select>
+  <label><input data-ex="w" inputmode="decimal" value="${e.w||''}" aria-label="Breite in cm"> ×</label><label><input data-ex="h" inputmode="decimal" value="${e.h||''}" aria-label="Höhe in cm"> cm</label><label><input data-ex="n" inputmode="numeric" value="${e.n}" aria-label="Anzahl"> Stk.</label><button class="ib" data-exd="${k}" title="Teil entfernen">✕</button></div>`).join('')}
+function yFill(){const y=normYarn(PJ().yarn);$('yK').value=y.k;document.querySelectorAll('[data-yf]').forEach(i=>i.value=y[i.dataset.yf]||(i.dataset.yf==='res'?0:''));yExtra();yOut()}
+$('yK').innerHTML='<option value="">Eigenes Garn</option>'+Object.entries(YARNS).map(([k,v])=>`<option value="${k}">${v[0]} (${v[1]} m / ${v[2]} g)</option>`).join('');
+$('yline').onclick=()=>{const pj=PJ();if(!pj)return;pj.yarn=normYarn(pj.yarn);yFill();dlg('dlgYarn')};
+$('yK').onchange=()=>{const y=PJ().yarn,v=YARNS[y.k=$('yK').value];if(v)[,y.m,y.g,y.st,y.rw]=v;save();yFill()};
+$('dlgYarn').addEventListener('input',e=>{const y=PJ().yarn,d=e.target.dataset;
+ if(d.yf){y[d.yf]=yNum(e.target.value,YF[d.yf]);if(d.yf==='m'||d.yf==='g'){y.k='';$('yK').value=''}}
+ else if(d.ex){const x=y.ex[+e.target.closest('.yex').dataset.k];x[d.ex]=d.ex==='l'?e.target.value:yNum(e.target.value,d.ex==='n'?[1,50]:[0,500])}else return;save();yOut()});
+$('dlgYarn').addEventListener('click',e=>{const y=PJ().yarn,b=e.target.closest('[data-exd]');if(b){y.ex.splice(+b.dataset.exd,1);save();yExtra();yOut()}});
+$('yExAdd').onclick=()=>{const y=PJ().yarn;if(y.ex.length>=20)return;y.ex.push({l:'A',w:0,h:0,n:1});save();yExtra();const i=$('yEx').lastElementChild.querySelector('[data-ex="w"]');i.focus()};
+function seqOds(pj=PJ()){const{cols,idx}=projCols(pj);if(cols.length>26)return toast('Mehr als 26 verschiedene Farben – ODS nicht möglich');
+ const r=seqRows(pj);
  const D=r.rows.map(row=>row.map((c,x)=>withV(c===null?'.':idx.get(c)||'A',!!(row.v&&row.v[x]))));
  dl(pjName(pj).replace(/[\\/:*?"<>|]+/g,'_').trim()+'.ods',zip(odsPack(cols,[{name:'Projekt',title:`${pjName(pj)} – ${pj.W} Maschen × ${D.length} Reihen`,D,nums:true,legend:true}])));toast('ODS-Datei erstellt')}
 $('qods').onclick=()=>seqOds();
@@ -1186,13 +1255,13 @@ function chartImg(p){const cv=document.createElement('canvas'),inf=34+Math.min(p
 const swI=c=>`<i style="background:${c}"></i>`;
 const READ='<p class="meta" style="margin-top:2mm">Reihen von unten nach oben, Maschen von rechts nach links lesen. Rechts je Reihe: verwendete Farben und längster Spannfaden.</p>',NSNOTE=p=>hasNS(p)?'<p class="meta">Kästchen ohne Rahmen = keine Masche (Abnahme). Ganz rechts: Maschenzahl der Reihe, „−n“ = n Maschen weniger als in der Reihe darunter.</p>':'';
 function printOut(){const p=P(),{rx,ry,mode,lines}=S.prev,pv=document.createElement('canvas'),date=new Date().toLocaleDateString('de-CH');let html='';
- if(S.seq.on&&PJ()){const pj=PJ(),r=seqRows(pj),m=seqColors(pj),cols=[...m],idx=new Map(cols.map(([c],i)=>[c,L(i)]));
+ if(S.seq.on&&PJ()){const pj=PJ(),r=seqRows(pj),{cols,idx}=projCols(pj);
   drawRows(pv,r.rows,{maxW:700,maxH:820,mode,lines,maxCell:18,hl:r.hl,vl:r.vl,dpr:3,gray:false,ar:S.prev.ar});
   const used=[];seqItems(pj).forEach(it=>{if(it.t==='p'&&!used.some(u=>u.p.id===it.id))used.push({p:S.list.find(x=>x.id===it.id),it})});
   html+=`<h1>${esc(pjName(pj))}</h1><p class="meta">Projekt · ${pj.W} Maschen × ${r.rows.length} Reihen · ${used.length} Rapport${used.length===1?'':'e'} · ${date}</p>
   <div class="fig"><img src="${pv.toDataURL()}" style="width:${pv.style.width}" alt="Vorschau"></div>
-  <h2>Farben</h2><table><tr><th></th><th>Buchstabe</th><th>Name / Garn</th><th>Farbcode</th></tr>${cols.map(([c,n])=>`<tr><td>${swI(c)}</td><td><b>${idx.get(c)}</b></td><td>${esc(n)}</td><td>${c}</td></tr>`).join('')}</table>
-  <h2>Reihenfolge (von oben nach unten)</h2><ol>${seqItems(pj).map(it=>{if(it.t==='b')return`<li>Farbstreifen ${swI(it.c)} ${idx.get(it.c)||''} – ${it.n} Reihen</li>`;const q=S.list.find(x=>x.id===it.id),f=fitLayout(q,pj.W,it.pad);
+  <h2>Farben</h2><table><tr><th></th><th>Buchstabe</th><th>Name / Garn</th><th>Farbcode</th></tr>${cols.map((c,i)=>`<tr><td>${swI(c.c)}</td><td><b>${L(i)}</b></td><td>${esc(c.n)}</td><td>${c.c}</td></tr>`).join('')}</table>${yarnPrint(pj)}
+  <h2>Reihenfolge (von oben nach unten)</h2><ol>${seqItems(pj).map(it=>{if(it.t==='b')return`<li>Farbstreifen ${swI(bandHex(it,pj))} ${it.l||idx.get(it.c)||''} – ${it.n} Reihen</li>`;const q=S.list.find(x=>x.id===it.id),f=fitLayout(q,pj.W,it.pad);
    return`<li><b>${esc(q.name)}</b> – ${q.w} × ${q.h}, ${it.ry}× hoch${f.rem&&f.n?`, ${f.rem} M. Rand (${{c:'beidseitig',l:'links',r:'rechts'}[it.pad||'c']})`:''}${it.off?`, Versatz ${it.off>0?'+':''}${it.off} M.`:''}</li>`}).join('')}</ol>`;
   used.forEach(({p:q},k)=>{const u=usage(q);html+=`<section class="pg"><h1>Rapport ${k+1}: ${esc(q.name||'Muster')}</h1><p class="meta">${q.w} Maschen × ${q.h} Reihen · ${esc(pjName(pj))}</p>${chartImg(q)}${READ}${NSNOTE(q)}
    <p class="leg">${q.colors.map((c,i)=>u[L(i)]?`<span>${swI(c.c)} <b>${L(i)}</b> ${esc(c.n)} (${u[L(i)]} M.)</span>`:'').join('')}</p></section>`})}
@@ -1215,8 +1284,8 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];$('bkFile').value=''
   if(!confirm(`Sicherung vom ${new Date(o.date).toLocaleString('de-CH')} wiederherstellen? ${o.data.list.length} Muster und ${(o.data.projs||[]).length} Projekte. Der aktuelle Stand im Browser wird ersetzt.`))return;
   const d=o.data;d.list=d.list.map(x=>{const n=norm(x);n.id=Number(x.id)||n.id;return n});
   d.yarns=(Array.isArray(d.yarns)?d.yarns:[]).filter(y=>y&&HEX.test(y.c)).map(y=>({c:y.c,n:String(y.n||'').slice(0,60)}));
-  d.projs=(Array.isArray(d.projs)?d.projs:[]).map(x=>({id:Number(x.id)||++uid,name:String(x.name||'').slice(0,80),W:Math.min(600,Math.max(0,x.W|0)),
-   items:(Array.isArray(x.items)?x.items:[]).filter(i=>i&&(i.t==='p'||(i.t==='b'&&HEX.test(i.c)))).map(i=>i.t==='b'?{t:'b',c:i.c,n:Math.min(60,Math.max(0,i.n|0))}:{t:'p',id:Number(i.id),ry:Math.min(20,Math.max(1,i.ry|0)),pad:['c','l','r'].includes(i.pad)?i.pad:'c',bg:/^[A-Z]$/.test(i.bg)?i.bg:'A',off:Math.max(-MAXS,Math.min(MAXS,i.off|0))})}));
+  d.projs=(Array.isArray(d.projs)?d.projs:[]).map(x=>({id:Number(x.id)||++uid,name:String(x.name||'').slice(0,80),W:Math.min(600,Math.max(0,x.W|0)),yarn:x.yarn?normYarn(x.yarn):undefined,
+   items:(Array.isArray(x.items)?x.items:[]).filter(i=>i&&(i.t==='p'||(i.t==='b'&&HEX.test(i.c)))).map(i=>i.t==='b'?{t:'b',l:/^[A-Z]?$/.test(i.l)?i.l:undefined,c:i.c,n:Math.min(60,Math.max(0,i.n|0))}:{t:'p',id:Number(i.id),ry:Math.min(20,Math.max(1,i.ry|0)),pad:['c','l','r'].includes(i.pad)?i.pad:'c',bg:/^[A-Z]$/.test(i.bg)?i.bg:'A',off:Math.max(-MAXS,Math.min(MAXS,i.off|0))})}));
   localStorage.setItem(K,JSON.stringify(d));location.reload()}catch(e){toast('Das ist keine gültige Sicherungsdatei')}};
 $('fbk').href=`https://tally.so/r/Vpzl8J?version=${APPV}`;
 $('printBtn').onclick=printOut;
@@ -1268,7 +1337,7 @@ $('odsFile').onchange=async()=>{const file=$('odsFile').files[0];$('odsFile').va
 const KM={open:false,lock:null};
 // Was gestrickt wird: aktuelles Projekt (falls Projekt-Vorschau aktiv) sonst das aktuelle Muster mit Vorschau-Einstellungen
 function knitData(){
- if(S.seq.on&&PJ()){const pj=PJ(),r=seqRows(pj),lab=[],m=seqColors(pj),idx=new Map([...m.keys()].map((c,i)=>[c,L(i)]));
+ if(S.seq.on&&PJ()){const pj=PJ(),r=seqRows(pj),lab=[],{idx,names:m}=projCols(pj);
   for(const it of seqItems(pj)){if(it.t==='b'){for(let i=0;i<it.n;i++)lab.push({t:'Farbstreifen',i:it.n-i,n:it.n})}
    else{const p=S.list.find(x=>x.id===it.id);for(let k=0;k<it.ry;k++)for(let dy=0;dy<p.h;dy++)lab.push({t:p.name||'Muster',i:p.h-dy,n:p.h})}}
   return{key:'j'+pj.id,name:pjName(pj),rows:r.rows,lab,idx,names:m}}
