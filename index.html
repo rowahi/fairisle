@@ -156,21 +156,21 @@ body.knitting{overflow:hidden}
 .note{border-color:color-mix(in srgb,var(--warn) 45%,var(--bd));background:color-mix(in srgb,var(--warn) 6%,var(--card))}.note li{margin:3px 0;font-size:.9rem}
 a.btn{display:flex;align-items:center;justify-content:center;height:38px;background:var(--soft);color:var(--tx);border-radius:10px;padding:0 14px;text-decoration:none;font-weight:600;font-size:.9rem}a.btn:hover{background:color-mix(in srgb,var(--soft) 80%,var(--ac) 12%)}
 @media print{
- @page{size:A4;margin:12mm}
  body>*:not(#print){display:none!important}
- body{padding:0!important;background:#fff;color:#000;font-size:10pt}
+ body{padding:0!important;background:#fff;color:#000;font-size:12pt}
  #print{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #print h1{font-size:16pt;margin:0 0 2mm}#print h2{font-size:12pt;margin:6mm 0 2mm}
- #print .meta{color:#555;margin:0 0 4mm}
- #print img{display:block;max-width:100%;max-height:235mm;break-inside:avoid}
+ #print h1{font-size:17pt;line-height:1.2;margin:0 0 1mm}#print h2{font-size:14pt;margin:0 0 2mm}
+ #print .meta{color:#222;margin:0 0 2mm;font-size:12pt;line-height:1.3}#print .blk{margin:0 0 7mm;break-inside:avoid}#print svg{display:block}#print .sec{font-size:12pt;font-weight:700;line-height:6mm;height:6mm;margin:0 0 1mm}#print svg+.sec{margin-top:2mm}#print .two{columns:2;column-gap:12mm}#print .ytab{width:100%;font-size:11pt}#print .rd{font-size:12pt;margin:0;padding-left:6mm}
+ #print img{display:block;break-inside:avoid}
  #print table{border-collapse:collapse;break-inside:avoid}#print td,#print th{border:1px solid #bbb;padding:1.2mm 2.5mm;text-align:left}
  #print td i{display:inline-block;width:9mm;height:5mm;border:1px solid #888;vertical-align:middle}
  #print .fig{break-inside:avoid}
  #print .pg{break-before:page}
- #print .leg{display:flex;flex-wrap:wrap;gap:2mm 6mm;margin-top:3mm}#print .leg i,#print li i{display:inline-block;width:6mm;height:4mm;border:1px solid #888;vertical-align:middle}
+ #print .leg{display:flex;flex-wrap:wrap;gap:1mm 7mm;margin:0 0 2mm;font-size:13pt}#print .leg i,#print li i{display:inline-block;width:6mm;height:4mm;border:1px solid #888;vertical-align:middle}
  #print ol{margin:0;padding-left:6mm}#print li{margin:1mm 0}
 }
-</style></head><body>
+</style><style id="pgst" media="print">@page{size:A4 landscape;margin:8mm}</style>
+</head><body>
 <header>
  <img class="logo" src="icon.svg" alt="">
  <button class="pri" id="openDrawer" title="Muster öffnen, neu anlegen, Projekte und Motiv-Bibliothek">🗂 <span class="lbl">Meine Muster</span></button>
@@ -388,6 +388,14 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
  <details style="margin-top:12px"><summary>Wie genau ist das?</summary><p class="mut">Gerechnet wird mit allen gezeichneten Maschen, den Spannfäden und der Reserve. Je nach Strickweise liegt der Verbrauch etwa 15–20 % höher oder tiefer. Die eigene Maschenprobe macht die Schätzung genauer. Bündchen und Säume sind nur ungefähr erfasst. „Anzahl Stücke“ gilt für das gezeichnete Projekt, z. B. 2 für ein Paar Stulpen.</p></details>
  <div class="row"><button class="pri" data-close>Fertig</button></div>
 </dialog>
+<dialog id="dlgPrint"><h2>🖨 Drucken / PDF</h2>
+ <div class="mh" style="padding:6px 0">Kästchen</div><div class="seg"><button data-pb="0">Eine Seite</button><button data-pb="1">Extra gross</button></div>
+ <div class="mh" style="padding:14px 0 6px">Papier A4</div><div class="seg"><button data-pf="auto">Automatisch</button><button data-pf="q">Quer</button><button data-pf="h">Hoch</button></div>
+ <label class="ck" style="margin-top:12px"><input type="checkbox" id="prLet">Buchstaben in die Kästchen drucken</label>
+ <div class="note card" id="prInfo" style="margin:12px 0 0;padding:10px 14px;box-shadow:none"></div>
+ <p class="mut" style="margin:10px 0 0">„Extra gross“ verteilt breite Rapporte auf mehrere Seiten. Im Druckfenster bitte dieselbe Ausrichtung und Skalierung 100 % lassen.</p>
+ <div class="row"><button class="pri" id="prGo">Weiter zum Drucken</button><button data-close>Abbrechen</button></div>
+</dialog>
 <dialog id="dlgKeys"><h2>⌨ Tastenkürzel (PC)</h2>
  <table class="keys">
   <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Farbe wählen</td></tr>
@@ -422,7 +430,7 @@ a.btn{display:flex;align-items:center;justify-content:center;height:38px;backgro
 
 <script>
 'use strict';
-const APPV='24';
+const APPV='25';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const L=i=>String.fromCharCode(65+i);
@@ -1247,30 +1255,83 @@ function odsFiles(p){const D=disp(p),{rx,ry}=S.prev,{bt,bb}=bands(p),W=p.w*rx;
  return odsPack(p.colors,[{name:'Rapport',title:`${p.name} – Rapport ${p.w} × ${p.h}`,D,nums:true,legend:true},{name:'Vorschau',D:V}],pdata(p))}
 function dl(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 // Drucken / PDF: Diagramm mit Nummern, Farblegende und Vorschau
-// Drucken / PDF: jeder verwendete Rapport möglichst gross auf eigener Seite, dazu Farben und Vorschau
-function chartImg(p){const cv=document.createElement('canvas'),inf=34+Math.min(p.colors.length,6)*10+28;
- const cs=Math.max(8,Math.min(60,Math.floor(Math.min((700-inf)/p.w,(800-BOT)/p.h))));
- drawChart(cv,p,{cs,dpr:3,gray:false,bg:'#ffffff',hatch:S.ui.nsHatch,letters:cs>=14,mut:'#555555',warn:'#c2571a',flt:S.ed.flt});
- return`<div class="fig"><img src="${cv.toDataURL()}" style="width:${cv.style.width}" alt="Diagramm ${esc(p.name)}"></div>`}
+// Drucken / PDF: gut lesbar auch bei nachlassender Sehkraft. Querformat (oder Hochformat, falls die Kästchen dort grösser werden),
+// jeder Rapport so gross wie möglich, auf Wunsch auf mehrere Seiten geteilt. Alle Masse in mm.
+const PG={q:[281,193],h:[194,280]},BIGMM=7,YHEAD=17;
+const prOpt=()=>({fmt:'auto',big:false,let:true,...(S.ui.pr||{})});
+// Randspalten: Reihennummern links und rechts, langer Spannfaden, Maschenzahl bei Abnahmen
+function prSide(p){const D=disp(p),fl=D.some(r=>rowStat(r).fl>S.ed.flt),ns=hasNS(p);return{l:8,r:8+(fl?8:0)+(ns?12:0),fl,ns}}
+const prLeg=(p,W)=>{const u=usage(p);let x=0,n=1;p.colors.forEach((c,i)=>{if(!u[L(i)])return;const w=20+Math.min(60,(c.n||'').length)*2.6;if(x&&x+w>W){n++;x=0}x+=w});return n*7+2};
+// Aufteilung eines Rapports: Kästchengrösse und Seiten in Strickreihenfolge (unten rechts beginnen).
+// Flache Borten: Abschnitte untereinander auf derselben Seite, wenn die Kästchen dadurch deutlich grösser werden.
+function prPlan(p,f,big){const[PW,PH]=PG[f],sd=prSide(p),aw=PW-sd.l-sd.r-1,H=PH-YHEAD-prLeg(p,PW),r5=(c,max)=>{const r=Math.ceil(c/5)*5;return r<=max?r:c};
+ let nx=p.w,ny=p.h,cs=Math.min(12,aw/p.w,(H-12)/p.h),k=1;
+ for(let q=2;q<=6&&p.w/q>=8;q++)for(const n of[Math.ceil(p.w/q),Math.ceil(p.w/q/5)*5]){if(Math.ceil(p.w/n)!==q)continue;const c=Math.min(12,aw/n,(H/q-21)/p.h);if(c>cs*(k===1?1.15:.98)){cs=c;nx=n;k=q}}
+ if(big&&cs<BIGMM*.9){const cut=(n,a)=>{const max=Math.max(1,Math.floor(a/BIGMM));return n<=max?n:r5(Math.ceil(n/Math.ceil(n/max)),max)};nx=cut(p.w,aw);ny=cut(p.h,H-12);k=1;cs=Math.min(12,aw/nx,(H-12)/ny)}
+ const parts=[],pages=[];for(let b=p.h;b>0;b-=ny)for(let r=p.w;r>0;r-=nx)parts.push({x0:Math.max(0,r-nx),x1:r,y0:Math.max(0,b-ny),y1:b});
+ for(let i=0;i<parts.length;i+=k)pages.push(parts.slice(i,i+k));
+ return{cs,pages,sd}}
+const prPats=()=>{if(!(S.seq.on&&PJ()))return[P()];return[...new Set(seqItems().filter(i=>i.t==='p').map(i=>i.id))].map(id=>S.list.find(x=>x.id===id))};
+function prFmt(o=prOpt()){if(o.fmt!=='auto')return o.fmt;const ps=prPats();if(!ps.length)return'q';
+ // Eine Seite: das Format mit den grösseren Kästchen, bei Gleichstand quer. „Extra gross“: breite Rapporte quer, damit eine Reihe selten unterbrochen wird
+ if(o.big)return Math.max(...ps.map(p=>p.w))>=Math.max(...ps.map(p=>p.h))?'q':'h';
+ const v=f=>Math.min(...ps.map(p=>prPlan(p,f,false).cs));return v('h')>v('q')*1.02?'h':'q'}
+function svgChart(p,t,cs,sd,letters){const D=disp(p),{x0,x1,y0,y1}=t,nx=x1-x0,ny=y1-y0,X=sd.l,Y=6,W=X+nx*cs+sd.r,H=Y+ny*cs+6,f=n=>+n.toFixed(3),o=[],
+  st=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1&&base(D[y][x])!=='.',hex=ch=>hexOf(p,ch);
+ const cnt={};D.forEach(r=>r.forEach(c=>{const b=base(c);cnt[b]=(cnt[b]||0)+1}));const bg=Object.keys(cnt).filter(c=>c!=='.').sort((a,b)=>cnt[b]-cnt[a])[0];
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;){const c=base(D[y][x]);let e=x+1;while(e<x1&&base(D[y][e])===c)e++;
+  if(c!=='.')o.push(`<rect x="${f(X+(x-x0)*cs)}" y="${f(Y+(y-y0)*cs)}" width="${f((e-x)*cs+.02)}" height="${f(cs+.02)}" fill="${hex(c)}"/>`);
+  else if(S.ui.nsHatch)for(let k=x;k<e;k++)o.push(`<path d="M${f(X+(k-x0)*cs)} ${f(Y+(y-y0+1)*cs)}l${f(cs)} ${f(-cs)}" stroke="#888" stroke-width=".15"/>`);x=e}
+ // Gitter: fein grau, jede 5. und 10. Linie schwarz mit hellem Saum, damit sie auch auf dunklen Farben sichtbar ist
+ const thin=[],five=[],ten=[];
+ for(let x=x0;x<=x1;x++)for(let y=y0;y<y1;){if(!st(x-1,y)&&!st(x,y)){y++;continue}let e=y+1;while(e<y1&&(st(x-1,e)||st(x,e)))e++;const k=p.w-x;(k%10===0||x===0?ten:k%5===0?five:thin).push(`M${f(X+(x-x0)*cs)} ${f(Y+(y-y0)*cs)}V${f(Y+(e-y0)*cs)}`);y=e}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<x1;){if(!st(x,y-1)&&!st(x,y)){x++;continue}let e=x+1;while(e<x1&&(st(e,y-1)||st(e,y)))e++;const k=p.h-y;(k%10===0||y===0?ten:k%5===0?five:thin).push(`M${f(X+(x-x0)*cs)} ${f(Y+(y-y0)*cs)}H${f(X+(e-x0)*cs)}`);x=e}
+ const ln=(a,c,w)=>a.length?`<path d="${a.join('')}" stroke="${c}" stroke-width="${w}" fill="none"/>`:'';
+ o.push(ln(thin,'#808080',.14),ln(five,'#fff',.55),ln(ten,'#fff',.8),ln(five,'#000',.28),ln(ten,'#000',.5));
+ // Buchstaben: Hintergrundfarbe blass, Musterfarben kräftig
+ const lt=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const raw=D[y][x],c=base(raw),cx=X+(x-x0+.5)*cs,cy=Y+(y-y0+.5)*cs;
+  if(hasV(raw))lt.push(`<path d="M${f(cx-cs*.26)} ${f(cy-cs*.24)}L${f(cx)} ${f(cy+cs*.26)}L${f(cx+cs*.26)} ${f(cy-cs*.24)}" stroke="${c==='.'?'#777':ink(hex(c))}" stroke-width="${f(cs*.12)}" fill="none"/>`);
+  else if(letters&&c!=='.')lt.push(`<text x="${f(cx)}" y="${f(cy+cs*.23)}" fill="${ink(hex(c))}"${c===bg?' opacity=".45"':' font-weight="700"'}>${c}</text>`)}
+ o.push(`<g font-size="${f(cs*.64)}" text-anchor="middle">${lt.join('')}</g>`);
+ const fs=Math.min(4.6,Math.max(2.6,cs*.85)),tx=(x,y,a,t,b,c='#000')=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${a}"${b?' font-weight="700"':''} fill="${c}">${t}</text>`,n=[],ss=Math.min(3.5,fs),each=cs>=fs*.6*String(p.w).length+.8,rowAll=cs>=2.9;
+ for(let y=y0;y<y1;y++){const k=p.h-y,cy=Y+(y-y0+.5)*cs+fs*.36,b=k%5===0;let xr=X+nx*cs+1.3;
+  if(rowAll||b||k===1){n.push(tx(X-1.3,cy,'end',k,b),tx(xr,cy,'start',k,b))}xr+=7;
+  if(sd.fl){const q=rowStat(D[y]).fl;if(q>S.ed.flt)n.push(`<g font-size="${f(ss)}">${tx(xr,cy,'start','▲'+q,1,'#b04000')}</g>`);xr+=8}
+  if(sd.ns){const m=r=>r.filter(c=>base(c)!=='.').length,a=m(D[y]),d=y<p.h-1?m(D[y+1])-a:0;n.push(`<g font-size="${f(ss)}">${tx(xr,cy,'start',d>0?`${a} −${d}`:a,d>0)}</g>`)}}
+ for(let x=x0;x<x1;x++){const k=p.w-x;if(!(each||k%5===0||k===1))continue;const cx=X+(x-x0+.5)*cs;[Y-1.4,Y+ny*cs+fs+.6].forEach(y=>n.push(tx(cx,y,'middle',k,k%5===0)))}
+ o.push(`<g font-size="${f(fs)}">${n.join('')}</g>`);
+ return`<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="Diagramm ${esc(p.name)}">${o.join('')}</svg>`}
+// Alle Seiten eines Rapports
+function prCharts(p,title,f,o){const{cs,pages,sd}=prPlan(p,f,o.big),u=usage(p),rng=t=>`Maschen ${p.w-t.x1+1}–${p.w-t.x0}`,leg=`<p class="leg">${p.colors.map((c,i)=>u[L(i)]?`<span>${swI(c.c)} <b>${L(i)}</b> ${esc((c.n||'').slice(0,60))}</span>`:'').join('')}</p>`;
+ return pages.map((ts,k)=>`<section class="pg"><h1>${title}</h1><p class="meta">${pages.length>1?`<b>Teil ${k+1} von ${pages.length}: ${rng(ts[0])}, Reihen ${p.h-ts[0].y1+1}–${p.h-ts[0].y0}</b> · `:''}${p.w} Maschen × ${p.h} Reihen${ts.length>1?` · in ${ts.length} Abschnitten, jede Reihe läuft von Abschnitt 1 weiter in ${ts.length>2?'die nächsten':'Abschnitt 2'}`:''}</p>${leg}${ts.map((t,i)=>(ts.length>1?`<p class="sec">Abschnitt ${i+1}: ${rng(t)}</p>`:'')+svgChart(p,t,cs,sd,o.let)).join('')}</section>`).join('')}
+const prImg=(cv,W,H)=>{const r=cv.width/cv.height,w=Math.min(W,H*r);return`<img src="${cv.toDataURL()}" style="width:${w.toFixed(1)}mm;height:${(w/r).toFixed(1)}mm" alt="Vorschau">`};
 const swI=c=>`<i style="background:${c}"></i>`;
-const READ='<p class="meta" style="margin-top:2mm">Reihen von unten nach oben, Maschen von rechts nach links lesen. Rechts je Reihe: verwendete Farben und längster Spannfaden.</p>',NSNOTE=p=>hasNS(p)?'<p class="meta">Kästchen ohne Rahmen = keine Masche (Abnahme). Ganz rechts: Maschenzahl der Reihe, „−n“ = n Maschen weniger als in der Reihe darunter.</p>':'';
-function printOut(){const p=P(),{rx,ry,mode,lines}=S.prev,pv=document.createElement('canvas'),date=new Date().toLocaleDateString('de-CH');let html='';
- if(S.seq.on&&PJ()){const pj=PJ(),r=seqRows(pj),{cols,idx}=projCols(pj);
-  drawRows(pv,r.rows,{maxW:700,maxH:820,mode,lines,maxCell:18,hl:r.hl,vl:r.vl,dpr:3,gray:false,ar:S.prev.ar});
-  const used=[];seqItems(pj).forEach(it=>{if(it.t==='p'&&!used.some(u=>u.p.id===it.id))used.push({p:S.list.find(x=>x.id===it.id),it})});
-  html+=`<h1>${esc(pjName(pj))}</h1><p class="meta">Projekt · ${pj.W} Maschen × ${r.rows.length} Reihen · ${used.length} Rapport${used.length===1?'':'e'} · ${date}</p>
-  <div class="fig"><img src="${pv.toDataURL()}" style="width:${pv.style.width}" alt="Vorschau"></div>
-  <h2>Farben</h2><table><tr><th></th><th>Buchstabe</th><th>Name / Garn</th><th>Farbcode</th></tr>${cols.map((c,i)=>`<tr><td>${swI(c.c)}</td><td><b>${L(i)}</b></td><td>${esc(c.n)}</td><td>${c.c}</td></tr>`).join('')}</table>${yarnPrint(pj)}
-  <h2>Reihenfolge (von oben nach unten)</h2><ol>${seqItems(pj).map(it=>{if(it.t==='b')return`<li>Farbstreifen ${swI(bandHex(it,pj))} ${it.l||idx.get(it.c)||''} – ${it.n} Reihen</li>`;const q=S.list.find(x=>x.id===it.id),f=fitLayout(q,pj.W,it.pad);
-   return`<li><b>${esc(q.name)}</b> – ${q.w} × ${q.h}, ${it.ry}× hoch${f.rem&&f.n?`, ${f.rem} M. Rand (${{c:'beidseitig',l:'links',r:'rechts'}[it.pad||'c']})`:''}${it.off?`, Versatz ${it.off>0?'+':''}${it.off} M.`:''}</li>`}).join('')}</ol>`;
-  used.forEach(({p:q},k)=>{const u=usage(q);html+=`<section class="pg"><h1>Rapport ${k+1}: ${esc(q.name||'Muster')}</h1><p class="meta">${q.w} Maschen × ${q.h} Reihen · ${esc(pjName(pj))}</p>${chartImg(q)}${READ}${NSNOTE(q)}
-   <p class="leg">${q.colors.map((c,i)=>u[L(i)]?`<span>${swI(c.c)} <b>${L(i)}</b> ${esc(c.n)} (${u[L(i)]} M.)</span>`:'').join('')}</p></section>`})}
- else{const u=usage(p);drawPat(pv,p,{rx,ry,maxW:700,maxH:820,mode,lines,maxCell:18,dpr:3,gray:false,ar:S.prev.ar,...bands(p)});
-  html+=`<h1>${esc(p.name||'Muster')}</h1><p class="meta">Rapport ${p.w} Maschen × ${p.h} Reihen · ${p.colors.length} Farben · ${date}</p>${chartImg(p)}${READ}${NSNOTE(p)}
-  <h2>Farben</h2><table><tr><th></th><th>Buchstabe</th><th>Name / Garn</th><th>Farbcode</th><th>Maschen im Rapport</th></tr>
-  ${p.colors.map((c,i)=>`<tr><td>${swI(c.c)}</td><td><b>${L(i)}</b></td><td>${esc(c.n)}</td><td>${c.c}</td><td>${u[L(i)]||0}</td></tr>`).join('')}</table>
-  <section class="pg"><h1>Vorschau</h1><p class="meta">${p.w*rx} Maschen × ${p.h*ry+S.prev.bt.n+S.prev.bb.n} Reihen</p><div class="fig"><img src="${pv.toDataURL()}" style="width:${pv.style.width}" alt="Vorschau"></div></section>`}
- $('print').innerHTML=html;setTimeout(()=>window.print(),50)}
+const prRead=ps=>`<div class="blk"><h2>So wird gelesen</h2><ul class="rd"><li>Reihen von unten nach oben, Maschen von rechts nach links.</li>${ps.some(p=>prSide(p).fl)?`<li><b style="color:#b04000">▲7</b> neben der Reihe: langer Spannfaden, hier über 7 Maschen.</li>`:''}${ps.some(hasNS)?'<li>Kästchen ohne Rahmen = keine Masche (Abnahme). Ganz rechts steht die Maschenzahl, „−n“ = n Maschen weniger als in der Reihe darunter.</li>':''}</ul></div>`;
+function printOut(){const p=P(),{rx,ry,mode,lines}=S.prev,o=prOpt(),f=prFmt(o),[PW,PH]=PG[f],pv=document.createElement('canvas'),date=new Date().toLocaleDateString('de-CH'),pats=prPats(),
+  D={maxW:PW*3.78,maxH:(PH-20)*3.78,mode,lines,maxCell:40,dpr:3,gray:false,ar:S.prev.ar};let html='';
+ $('pgst').textContent=`@page{size:A4 ${f==='q'?'landscape':'portrait'};margin:8mm}`;
+ const tab=(cols,u)=>`<table><tr><th></th><th>Farbe</th><th>Name / Garn</th><th>Farbcode</th>${u?'<th>Maschen</th>':''}</tr>${cols.map((c,i)=>`<tr><td>${swI(c.c)}</td><td><b>${L(i)}</b></td><td>${esc(c.n)}</td><td>${c.c}</td>${u?`<td>${u[L(i)]||0}</td>`:''}</tr>`).join('')}</table>`;
+ if(S.seq.on&&PJ()){const pj=PJ(),r=seqRows(pj),{cols,idx}=projCols(pj),yp=yarnPrint(pj);
+  drawRows(pv,r.rows,{...D,hl:r.hl,vl:r.vl});
+  html+=`<h1>${esc(pjName(pj))}</h1><p class="meta">Projekt · ${pj.W} Maschen × ${r.rows.length} Reihen · ${pats.length} Rapport${pats.length===1?'':'e'} · ${date}</p>${prImg(pv,PW,PH-20)}
+  <section class="pg${f==='q'?' two':''}"><div class="blk"><h2>Farben</h2>${tab(cols)}</div>
+  <div class="blk"><h2>Reihenfolge (von oben nach unten)</h2><ol>${seqItems(pj).map(it=>{if(it.t==='b')return`<li>Farbstreifen ${swI(bandHex(it,pj))} ${it.l||idx.get(it.c)||''} – ${it.n} Reihen</li>`;const q=S.list.find(x=>x.id===it.id),f=fitLayout(q,pj.W,it.pad);
+   return`<li><b>${esc(q.name)}</b> – ${q.w} × ${q.h}, ${it.ry}× hoch${f.rem&&f.n?`, ${f.rem} M. Rand (${{c:'beidseitig',l:'links',r:'rechts'}[it.pad||'c']})`:''}${it.off?`, Versatz ${it.off>0?'+':''}${it.off} M.`:''}</li>`}).join('')}</ol></div>
+  ${prRead(pats)}${yp?`<div class="blk">${yp}</div>`:''}</section>`;
+  pats.forEach((q,k)=>html+=prCharts(q,`Rapport ${k+1}: ${esc(q.name||'Muster')}`,f,o))}
+ else{drawPat(pv,p,{...D,rx,ry,...bands(p)});
+  html+=prCharts(p,esc(p.name||'Muster'),f,o)+`<section class="pg"><div class="blk"><h2>Farben</h2>${tab(p.colors,usage(p))}</div>${prRead([p])}</section>
+  <section class="pg"><h1>Vorschau</h1><p class="meta">${p.w*rx} Maschen × ${p.h*ry+S.prev.bt.n+S.prev.bb.n} Reihen · ${date}</p>${prImg(pv,PW,PH-20)}</section>`}
+ $('print').innerHTML=html;setTimeout(()=>window.print(),80)}
+// Druck-Dialog: Format, Kästchengrösse, Buchstaben – mit Angabe, wie gross die Kästchen werden
+function prShow(){const o=prOpt(),f=prFmt(o),ps=prPats();document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('on',b.dataset.pf===o.fmt));
+ document.querySelectorAll('[data-pb]').forEach(b=>b.classList.toggle('on',!!+b.dataset.pb===o.big));$('prLet').checked=o.let;
+ $('prInfo').innerHTML=`<b>${f==='q'?'Querformat':'Hochformat'}</b><ul class="nl" style="margin:4px 0 0">${ps.map(p=>{const a=prPlan(p,f,o.big),n=a.pages.length;return`<li>${esc(p.name||'Muster')} (${p.w} × ${p.h}): Kästchen <b>${a.cs.toFixed(1)} mm</b>, ${n} Seite${n>1?'n':''}</li>`}).join('')}</ul>`}
+const prSet=x=>{S.ui.pr={...prOpt(),...x};save();prShow()};
+document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>prSet({fmt:b.dataset.pf}));
+document.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>prSet({big:!!+b.dataset.pb}));
+$('prLet').onchange=()=>prSet({let:$('prLet').checked});
+$('prGo').onclick=()=>{$('dlgPrint').close();printOut()};
 // Hinweis beim ersten Start; Gesamtsicherung
 $('note').classList.toggle('hide',!!S.ui.noteOk);
 $('noteOk').onclick=()=>{S.ui.noteOk=true;save();$('note').classList.add('hide')};
@@ -1288,7 +1349,7 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];$('bkFile').value=''
    items:(Array.isArray(x.items)?x.items:[]).filter(i=>i&&(i.t==='p'||(i.t==='b'&&HEX.test(i.c)))).map(i=>i.t==='b'?{t:'b',l:/^[A-Z]?$/.test(i.l)?i.l:undefined,c:i.c,n:Math.min(60,Math.max(0,i.n|0))}:{t:'p',id:Number(i.id),ry:Math.min(20,Math.max(1,i.ry|0)),pad:['c','l','r'].includes(i.pad)?i.pad:'c',bg:/^[A-Z]$/.test(i.bg)?i.bg:'A',off:Math.max(-MAXS,Math.min(MAXS,i.off|0))})}));
   localStorage.setItem(K,JSON.stringify(d));location.reload()}catch(e){toast('Das ist keine gültige Sicherungsdatei')}};
 $('fbk').href=`https://tally.so/r/Vpzl8J?version=${APPV}`;
-$('printBtn').onclick=printOut;
+$('printBtn').onclick=()=>{prShow();dlg('dlgPrint')};
 function saveOds(p=P()){dl((p.name||'Muster').replace(/[\\/:*?"<>|]+/g,'_').trim()+'.ods',zip(odsFiles(p)));toast('ODS-Datei erstellt')}
 $('odsSave').onclick=()=>saveOds();$('qodsM').onclick=()=>seqOds();
 // Menü-Aktionen und Dialoge
